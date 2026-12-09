@@ -43,6 +43,12 @@ We can see in the file that there's information for `<ebl:OrderTotal currencyID=
 
 If taking a look at this information is still overwhelming, you could use an online XML viewer such as [this site](https://xml.onlineviewer.net/) to view the data in a more formatted view. Import the log file and click on the "Format" button on the left-hand side options.
 
+And in doing so, we find that our previous guess of the `<ebl:Signature>` tag was not correct and that there's one specifically called `<TransactionID>`. So it's worth using a tool to "beautify" the information. And that let's us table Q1.
+
+**Q1** _How many transactions are contained in the log?_
+
+
+
 ## Summary
 1.  
 
