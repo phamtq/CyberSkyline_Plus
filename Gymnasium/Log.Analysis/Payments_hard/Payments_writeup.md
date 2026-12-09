@@ -47,7 +47,40 @@ And in doing so, we find that our previous guess of the `<ebl:Signature>` tag wa
 
 **Q1** _How many transactions are contained in the log?_
 
+One of more handy tools to extract information from a log is `awk` and `sed`. Think of it as `grep` on steroids. In this case, we're going to use `sed` to find all occurrences of the `<TransactionID` and `</TransactionID>` and display the contents for the tag. 
 
+```bash
+$ sed -n 's/.*<TransactionID>\(.*\)<\/TransactionID>.*/\1/p' payments.log
+```
+
+That gives us the (truncated) results below:
+
+```bash
+0420ea19-6af6-483b-852a-cd600c9fab44
+e8272ec6-682a-4e55-9cab-2eb9ac55c45e
+b713c8c3-e0b8-4120-a010-831d4838fd41
+3f95f0db-3473-49fd-a2c0-a107d9c9758f
+6fe83e0a-e647-4290-87ec-e569f025212b
+9823c990-0060-4a6e-90df-c64f192d396a
+88dc291b-087c-4091-bc5a-1c6b13f024cd
+a82fc230-8ecb-4045-ad1d-580d9f3dad51
+29be055b-dcb7-4b73-9789-4f734334ace7
+b5ed46dd-aa02-4b19-8a19-79150fcf66bd
+3a271edd-2d4a-4d94-8ff4-c885ce15e608
+35522d91-6fd2-427b-a3e9-7560430a27c8
+501c55ff-2375-4a80-847d-12508badc526
+dc74fb0b-2323-4834-a76b-021eaacb123a
+5f16ec50-cdb3-4761-8311-ee5b8779233b
+bff4601e-4d3b-4d88-b0cc-56c2cb9964b0
+f2262e29-dcf8-4f76-971a-9dfe8132db4f
+...
+```
+
+To double check that we have extracted the correct information, we're going to pipe this result into `sort` and `uniq`. If the values are uniquw, then it should show only 1's in the first column.
+
+```bash
+
+```
 
 ## Summary
 1.  
