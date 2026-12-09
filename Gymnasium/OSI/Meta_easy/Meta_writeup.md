@@ -175,3 +175,5 @@ Putting in `39.875° N, 20.010° E` for the answer after converting the `Latitud
 ## Lessons
 `grep` options, using metadata extraction tools for images such as `exiftool`.
 
+In terms of security, the lesson here is that the photos you take on your phone are likely tagged with GPS information. If you've taken pictures in or near your home, it might give a person who seeks to do you harm your location. 
+
