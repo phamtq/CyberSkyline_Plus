@@ -19,9 +19,9 @@ Which state made the greatest number of purchases?
 
 
 ## Status
-**Pending...**
+**Complete!**
 
-![Still working on the challenge](images/pending.gif)
+![Finished the challenge!](images/slayed.gif)
 
 ## Approach
 A brief look at the log file makes it apparent that it comes from a system using the PayPal API for transactions. We may need to look into the documentation for this API if we're unable to get that information from the log itself.
@@ -76,15 +76,98 @@ f2262e29-dcf8-4f76-971a-9dfe8132db4f
 ...
 ```
 
-To double check that we have extracted the correct information, we're going to pipe this result into `sort` and `uniq`. If the values are uniquw, then it should show only 1's in the first column.
+To double check that we have extracted the correct information, we're going to pipe this result into `sort` and `uniq`. If the values are unique, then it should show only 1's in the first column.
 
 ```bash
-
+$ sed -n 's/.*<TransactionID>\(.*\)<\/TransactionID>.*/\1/p' payments.log | sort | uniq -c
+      1 0420ea19-6af6-483b-852a-cd600c9fab44
+      1 06e0fa81-5301-4edf-9438-cd8d6d303219
+      1 07f32766-4891-4835-9f9c-8e07b9564408
+      1 08110f37-7078-4488-93d5-127a5185f8a8
+      1 0c277a22-0208-4ebc-bfdb-a63b3658c0f4
+      1 0c61e0d0-9553-433f-b9b3-731f1361729c
+      1 0c71cef8-32c8-4c1d-b502-ecf9e6f0a0e5
+      1 0d25b392-db88-4cd8-b9a2-b8a37882922c
+      1 150e4dcf-4b8e-4e5c-9ed2-4965a5906165
+      1 153b4e4b-d540-4359-b9bb-e702124e8d8b
+      1 18e43964-09f3-4c3c-83d5-ae14206350e5
+      1 1929f640-5325-4a21-9096-8159a83b0fbf
+      1 1a118cd5-f786-445c-b0e0-402a8520a538
+      1 1a4abfcd-7cf3-472a-ba3a-9ea8840556f2
+      1 1aae120e-8be7-4de5-905c-1c6dca3cae57
+      1 1b700fbb-0770-432c-aada-78e43d0ec729
+      1 1c892f47-e8a2-4f89-90a6-604527f95308
+      1 1d331532-ac7b-41bd-adeb-e8ac4a6f05e1
+      1 1e9170e4-e264-4a82-88f4-6da4ef2f134b
+      1 1f3b4391-d524-4fea-bbff-f6580a086451
+      1 21f20f7c-93bd-400e-881d-fa9e8356da84
+      1 22584583-64da-4ba7-89e6-c31b0e04ca9b
+      1 294af0ea-f803-4921-a5db-f1e656c689da
+      1 29be055b-dcb7-4b73-9789-4f734334ace7
+      1 2b131620-058c-4ccc-9a98-67ff64a599d8
+      1 2c9ad0b5-9a8a-497f-83a1-8bb46fd74bd3
+...
 ```
 
+And that's indeed what we get. Our next step is to count how many of these unique `TransactionID` there are. Luckily there's a Linux commandline tool to help with that, `wc`.
+
+```bash
+$ sed -n 's/.*<TransactionID>\(.*\)<\/TransactionID>.*/\1/p' payments.log | wc -l
+192
+```
+
+Popping that into the answer for Q1 shows us we're correct!
+
+**Q2** _What is the transaction ID of the largest purchase made in the log?_
+
+Let's see if we can use the same approach as we did for Q1 using `sed` except using `<ebl:OrderTotal currencyID="USD>`.
+
+```bash
+$ sed -n 's/.*<ebl:OrderTotal currencyID="USD">\(.*\)<\/ebl:OrderTotal>.*/\1/p' payments.log  | sort -n
+...
+969.6
+969.79
+974.61
+979.57
+993.33
+996.76
+998.6
+```
+
+So it looks like $998.60 is the largest purchase made. Now all we have to do is figure out what `TransactionID` is associated with this one. Since it's not on the same line as where the  `998.6` appears, we can't use `grep`. 
+
+Let's head back to our XML Online Viewer web app we used earlier to "beautify" things and search for `998.6`. The next chunk of information (Line 6185 of the beautified output) shows a `TransactionID` of `3a4da8c8-6934-4655-9ec5-335ab4540a2b`. And putting in that answer for Q2 shows us we're correct!
+
+**Q3** _Which state made the greatest number of purchases?_
+
+Again, let's use our newly learned `sed` skill and see if we can use it answer the question.
+
+```bash
+$ sed -n 's/.*<ebl:StateOrProvince>\(.*\)<\/ebl:StateOrProvince>.*/\1/p' payments.log | sort | uniq -c | sort -n
+...
+      6 ND
+      6 TX
+      7 CO
+      7 NV
+      8 MA
+```
+
+That gives us 8 transactions for Massachusetts. And popping that in for our answer completes the entire challenge!
+
 ## Summary
-1.  
+1. Survey the first line of the log to get familiar with its format.
+2. Use a XML viewer to further make sense of the data.
+3. Use the power of `sed` to make extracting information easier.
+4. Combine it with other Linux commandline tools to further enhance the data extraction.
 
 ## Lessons
+Using `sed` to more advance data extraction. The format for it is:
+```
+sed -n 's/.*<Tag>\(.*\)<\/Tag>.*/\1/p' file
+```
 
+Handy to keep it written down in a text file so that you can copy and paste it and then change `Tag` to whatever the tag is.
 
+In terms of good security practices, there's many ways to approach this. The first one would be not to include so much information in the log or require the API to not require that much information. Minimizing it to just transaction ID, amount, and status might be a good approach.
+
+Another thing that could be done is to never have the CVV number in the log. In fact, PCI DSS rules forbid keeping the security code after authorization even if it's been encrypted.
