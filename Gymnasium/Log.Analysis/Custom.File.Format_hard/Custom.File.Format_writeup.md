@@ -108,6 +108,16 @@ So we need the next 20 bytes for the value for the `Flag` field. That's going to
 
 **Q3** _On what date was the file created (in UTC)?_
 
+We figured out what the hex values of this field previously in Q1 which was `5a 9a2b d0`. Translating this into an integer gives us `1520053200`. Using a Epoch & Unix timestamp conversion tool we get the date of `03-03-2018` which is the answer to this question.
+
+**Q4** _How many entries are in the log file?_
+
+The next field after `Flag` is `Number of entries` which is an integer (4 bytes, 8 hex digits). This gives us this series of hex values `00 0000 a2`. Translating that into an integer gives us `162` entries which is the correct answer.
+
+**Q5** _How many total transferred bytes were recorded in the log?_
+
+
+
 ## Summary
 1. 
 
