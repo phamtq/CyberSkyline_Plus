@@ -116,6 +116,10 @@ The next field after `Flag` is `Number of entries` which is an integer (4 bytes,
 
 **Q5** _How many total transferred bytes were recorded in the log?_
 
+The field `Bytes Transferred` is the very last field for the body so one way to approach this is to just count the number of bytes are used up by the other remaining fields (`Source IP`, `Destination IP`, etc...) and multiple it by the number of entries to get to the next `Bytes Transferred` field.
+
+But given that the remaining questions ask for things that can be handled with tools like `grep`, `wc`, etc... to extract information we should write a program. Since Python allows us to quickly prototype a working program, we'll use that. 
+
 
 
 ## Summary
