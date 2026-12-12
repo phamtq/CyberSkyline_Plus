@@ -79,23 +79,34 @@ The magic bytes, which are the first few bytes of a file that help the system de
 As a review, each character of a hex digit is 4 bits (a nibble) because digits can be between `0` through `F` or 0 through 15 (for 16 total digits). So if we look at this chart we can see that you can represent any number from 0 to 15 with 4 bits:
 
 _ _ _ _
-1 2 4 8
+8 4 2 1
 
-**Note:** because the file format specification indicates it is Big-Endian notation, it is written this way. If it were Little-Endian, the order would be reverse (8 4 2 1). 
-
-For example, if a hex value was `F` then it would be 15 and 15 can be represented by 1111 by adding up the numbers under the lines that have a 1 above the line (8+4+2+1). 
+For example, if a hex value was `f` then it would be 15 and 15 can be represented by 1111 by adding up the numbers under the lines that have a 1 above the line (8+4+2+1). 
 
 Given that, if we look at the first 8 bytes (64 bits or 16 hex digits) for the magic bytes, we get `9153 4b59 0d0a 1a0a` which matches what the spec tells us.
 
 The `Version` is a single byte (8 bits or 2 hex digits) so it's `01`. 
 
-The `Creation Timestamp` is a bit tricky as all we're told is that it "is a single timestamp used to denote the start of data collection within the log file". If the spec says that "A timestamp is a 32-bit Unix Timestamp, or 4 bytes" then looking at the next few bytes we get `5a 9a2b d0`. 
+With the `Creation Timestamp` the spec says that it "is a 32-bit Unix Timestamp, or 4 bytes".  Therefore the next few bytes we get `5a 9a2b d0`. 
 
-The `Hostname Length` field is next and tells us how long the `hostname` is. According to the file format spec, it's a single 	`int` value and that `int` values are 32 bits, 4 bytes, or 8 hex digits). That gives us `00 0000 0e` which translates to a size of 14. 
+The `Hostname Length` field is next and tells us how long the `hostname` is. According to the file format spec, it's a single 	`int` value and that `int` values are 32 bits, 4 bytes, or 8 hex digits). That gives us `00 0000 0e` which translates to a size of 14. It's important to note that we're working with Big-Endian notation. That's why there's a lot of zeros before we get the `e`
 
-The `Hostname` 
+The `Hostname` is the next 14 bytes because each ASCII character is 1 byte. So the hex values of `73 6b79 2d73 6572 7665 722d 3731 31` results in `sky-server-711` which is confirmed by the output of `xxd`. 
 
+```bash
+00000000: 9153 4b59 0d0a 1a0a 015a 9a2b d000 0000  .SKY.....Z.+....
+00000010: 0e73 6b79 2d73 6572 7665 722d 3731 3100  .sky-server-711.
+```
 
+And when we pop `sky-server-711` in for the answer we see that's the correct answer.
+
+**Q2** _What is the plaintext flag in the log file?_
+
+The next field is `Flag Length` which is `00 0000 14` which translate to `20` in decimal. 
+
+So we need the next 20 bytes for the value for the `Flag` field. That's going to be `55 3074 5a4c 5642 4255 6c4d 744e 7a4d 794e 513d 3d`. When we convert that to ASCII values we get `U0tZLVBBUlMtNzMyNQ==`. That looks like a base64 encoding which, when translated, becomes `SKY-PARS-7325` which matches what the format of the flag is. And indeed, putting that in for the answers tells us we're correct!
+
+**Q3** _On what date was the file created (in UTC)?_
 
 ## Summary
 1. 
